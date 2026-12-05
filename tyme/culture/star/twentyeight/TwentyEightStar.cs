@@ -1,4 +1,5 @@
 ﻿using tyme.culture.star.seven;
+using tyme.sixtycycle;
 
 namespace tyme.culture.star.twentyeight
 {
@@ -48,6 +49,16 @@ namespace tyme.culture.star.twentyeight
         public static TwentyEightStar FromName(string name)
         {
             return new TwentyEightStar(name);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="day">日干支</param>
+        /// <param name="week">星期</param>
+        public static TwentyEightStar FromDay(SixtyCycle day, Week week)
+        {
+            return FromIndex(10 + 8 * week.Index - 7 * day.EarthBranch.Index);
         }
 
         /// <summary>

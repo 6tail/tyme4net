@@ -69,7 +69,7 @@ namespace tyme.evt
         /// <returns>事件</returns>
         public static Event FromName(string name)
         {
-            var matcher = Regex.Match(EventManager.Data, EventManager.RegexExp + name);
+            var matcher = Regex.Match(EventManager.Data, EventManager.RegexExp.Replace("%s", Regex.Escape(name)));
             return matcher.Success ? new Event(name, matcher.Groups[1].Value) : null;
         }
         
@@ -171,7 +171,7 @@ namespace tyme.evt
         /// <returns>事件列表</returns>
         public static List<Event> All()
         {
-            var matches = Regex.Matches(EventManager.Data, EventManager.RegexExp + "(.[^@]+)");
+            var matches = Regex.Matches(EventManager.Data, EventManager.RegexExp.Replace("%s", "([^@]+)"));
             return (from Match matcher in matches select new Event(matcher.Groups[2].Value, matcher.Groups[1].Value))
                 .ToList();
         }
@@ -243,7 +243,18 @@ namespace tyme.evt
                     return null;
                 }
 
-                return delay < 0 ? SolarDay.FromYmd(y, m, d + delay) : SolarDay.FromYmd(y, m, lastDay).Next(delay);
+                if (delay < 0)
+                {
+                    var day = d + delay;
+                    if (day > 0 && day <= lastDay)
+                    {
+                        return SolarDay.FromYmd(y, m, day);
+                    }
+
+                    return null;
+                }
+
+                return SolarDay.FromYmd(y, m, lastDay).Next(delay);
             }
 
             return SolarDay.FromYmd(y, m, d);
@@ -269,7 +280,18 @@ namespace tyme.evt
                     return null;
                 }
 
-                return delay < 0 ? LunarDay.FromYmd(y, m, d + delay).GetSolarDay() : LunarDay.FromYmd(y, m, lastDay).GetSolarDay().Next(delay);
+                if (delay < 0)
+                {
+                    var day = d + delay;
+                    if (day > 0 && day <= lastDay)
+                    {
+                        return LunarDay.FromYmd(y, m, day).GetSolarDay();
+                    }
+
+                    return null;
+                }
+
+                return LunarDay.FromYmd(y, m, lastDay).GetSolarDay().Next(delay);
             }
 
             return LunarDay.FromYmd(y, m, d).GetSolarDay();

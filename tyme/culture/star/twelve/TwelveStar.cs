@@ -1,4 +1,6 @@
-﻿namespace tyme.culture.star.twelve
+﻿using tyme.sixtycycle;
+
+namespace tyme.culture.star.twelve
 {
     /// <summary>
     /// 黄道黑道十二神
@@ -45,6 +47,36 @@
         public static TwelveStar FromName(string name)
         {
             return new TwelveStar(name);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="parentSixtyCycle">父干支</param>
+        /// <param name="baseSixtyCycle">基准干支</param>
+        protected static TwelveStar FromSixtyCycle(SixtyCycle parentSixtyCycle, SixtyCycle baseSixtyCycle)
+        {
+            return FromIndex(baseSixtyCycle.EarthBranch.Index + (8 - parentSixtyCycle.EarthBranch.Index % 6) * 2);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="month">月干支</param>
+        /// <param name="day">日干支</param>
+        public static TwelveStar FromDay(SixtyCycle month, SixtyCycle day)
+        {
+            return FromSixtyCycle(month, day);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="day">日干支</param>
+        /// <param name="hour">时辰干支</param>
+        public static TwelveStar FromHour(SixtyCycle day, SixtyCycle hour)
+        {
+            return FromSixtyCycle(day, hour);
         }
 
         /// <summary>

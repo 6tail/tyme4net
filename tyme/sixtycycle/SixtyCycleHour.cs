@@ -57,7 +57,7 @@ namespace tyme.sixtycycle
 
             var term = solarTime.Term;
             var index = term.Index - 3;
-            if (index < 0 && term.JulianDay.GetSolarTime().IsAfter(SolarTerm.FromIndex(solarYear, 3).JulianDay.GetSolarTime()))
+            if (index < 0 && term.JulianDay.GetSolarTime().IsAfter(springSolarTime))
             {
                 index += 24;
             }
@@ -134,7 +134,7 @@ namespace tyme.sixtycycle
         /// <summary>
         /// 黄道黑道十二神
         /// </summary>
-        public TwelveStar TwelveStar => TwelveStar.FromIndex(Hour.EarthBranch.Index + (8 - Day.EarthBranch.Index % 6) * 2);
+        public TwelveStar TwelveStar => TwelveStar.FromHour(Day, Hour);
 
         /// <summary>
         /// 九星

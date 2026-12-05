@@ -50,22 +50,24 @@ namespace tyme.jd
         /// <returns>儒略日</returns>
         public static JulianDay FromYmdHms(int year, int month, int day, int hour, int minute, int second)
         {
+            var y = year;
+            var m = month;
             var d = day + ((second * 1D / 60 + minute) / 60 + hour) / 24;
             var n = 0;
-            var g = year * 372 + month * 31 + (int)d >= 588829;
-            if (month <= 2)
+            var g = y * 372 + m * 31 + (int)d >= 588829;
+            if (m <= 2)
             {
-                month += 12;
-                year--;
+                m += 12;
+                y--;
             }
 
             if (g)
             {
-                n = (int)(year * 0.01);
+                n = (int)(y * 0.01);
                 n = 2 - n + (int)(n * 0.25);
             }
 
-            return FromJulianDay((int)(365.25 * (year + 4716)) + (int)(30.6001 * (month + 1)) + d + n - 1524.5);
+            return FromJulianDay((int)(365.25 * (y + 4716)) + (int)(30.6001 * (m + 1)) + d + n - 1524.5);
         }
 
         /// <summary>

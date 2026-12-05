@@ -134,7 +134,7 @@ namespace tyme.solar
         /// <returns>周数</returns>
         public int GetWeekCount(int start)
         {
-            return (int)Math.Ceiling((IndexOf(SolarDay.FromYmd(Year, Month, 1).Week.Index - start, 7) + DayCount) / 7D);
+            return (IndexOf(SolarDay.FromYmd(Year, Month, 1).Week.Index - start, 7) + DayCount + 6) / 7;
         }
 
         /// <summary>
@@ -161,6 +161,22 @@ namespace tyme.solar
         {
             get
             {
+                if (1582 == Year && 10 == Month)
+                {
+                    var d = new List<SolarDay>(21);
+                    for (var i = 1; i <= 4; i++)
+                    {
+                        d.Add(SolarDay.FromYmd(Year, Month, i));
+                    }
+
+                    for (var i = 15; i <= 31; i++)
+                    {
+                        d.Add(SolarDay.FromYmd(Year, Month, i));
+                    }
+
+                    return d;
+                }
+
                 var size = DayCount;
                 var l = new List<SolarDay>(size);
                 for (var i = 1; i <= size; i++)

@@ -201,7 +201,7 @@ namespace tyme.lunar
         /// <summary>
         /// 黄道黑道十二神
         /// </summary>
-        public TwelveStar TwelveStar => TwelveStar.FromIndex(SixtyCycle.EarthBranch.Index + (8 - GetSixtyCycleHour().Day.EarthBranch.Index % 6) * 2);
+        public TwelveStar TwelveStar => TwelveStar.FromHour(GetSixtyCycleHour().Day, SixtyCycle);
 
         /// <summary>
         /// 九星

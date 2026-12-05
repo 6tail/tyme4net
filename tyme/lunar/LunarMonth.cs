@@ -234,7 +234,7 @@ namespace tyme.lunar
         /// <returns>周数</returns>
         public int GetWeekCount(int start)
         {
-            return (int)Math.Ceiling((IndexOf(FirstJulianDay.Week.Index - start, 7) + DayCount) / 7D);
+            return (IndexOf(FirstJulianDay.Week.Index - start, 7) + DayCount + 6) / 7;
         }
 
         /// <summary>
@@ -305,8 +305,7 @@ namespace tyme.lunar
         {
             get
             {
-                var n = new[] { 7, -1, 1, 3 }[SixtyCycle.EarthBranch.Next(-2).Index % 4];
-                return n != -1 ? Direction.FromIndex(n) : SixtyCycle.HeavenStem.Direction;
+                return Direction.MonthJupiter(SixtyCycle);
             }
         }
 

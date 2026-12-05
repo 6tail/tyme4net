@@ -131,8 +131,7 @@ namespace tyme.sixtycycle
         {
             get
             {
-                var n = new[] { 7, -1, 1, 3 }[Month.EarthBranch.Next(-2).Index % 4];
-                return n == -1 ? Month.HeavenStem.Direction : Direction.FromIndex(n);
+                return Direction.MonthJupiter(Month);
             }
         }
     }

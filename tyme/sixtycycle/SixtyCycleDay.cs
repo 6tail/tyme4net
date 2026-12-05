@@ -115,7 +115,7 @@ namespace tyme.sixtycycle
         /// <summary>
         /// 黄道黑道十二神
         /// </summary>
-        public TwelveStar TwelveStar => TwelveStar.FromIndex(Day.EarthBranch.Index + (8 - Month.EarthBranch.Index % 6) * 2);
+        public TwelveStar TwelveStar => TwelveStar.FromDay(Month, Day);
 
         /// <summary>
         /// 九星
@@ -125,12 +125,12 @@ namespace tyme.sixtycycle
         /// <summary>
         /// 太岁方位
         /// </summary>
-        public Direction JupiterDirection => SixtyCycle.Index % 12 < 6 ? Element.FromIndex(SixtyCycle.Index / 12).GetDirection() : SixtyCycleMonth.SixtyCycleYear.JupiterDirection;
+        public Direction JupiterDirection => Direction.DayJupiter(SixtyCycleMonth.SixtyCycleYear.JupiterDirection, Day);
 
         /// <summary>
         /// 二十八宿
         /// </summary>
-        public TwentyEightStar TwentyEightStar => TwentyEightStar.FromIndex(new[] { 10, 18, 26, 6, 14, 22, 2 }[SolarDay.Week.Index]).Next(-7 * Day.EarthBranch.Index);
+        public TwentyEightStar TwentyEightStar => TwentyEightStar.FromDay(Day, SolarDay.Week);
 
         /// <summary>
         /// 当天的时辰列表

@@ -29,7 +29,7 @@ namespace tyme.evt
         /// <summary>
         /// 数据匹配的正则表达式
         /// </summary>
-        public const string RegexExp = "(@[0-9A-Za-z_]{8})";
+        public const string RegexExp = "(@[0-9A-Za-z_]{8})(%s)(?=@|$)";
 
         /// <summary>
         /// 删除事件
@@ -37,7 +37,7 @@ namespace tyme.evt
         /// <param name="name">名称</param>
         public static void Remove(string name)
         {
-            Data = Regex.Replace(Data, RegexExp + name, "");
+            Data = Regex.Replace(Data, RegexExp.Replace("%s", Regex.Escape(name)), "");
         }
 
         /// <summary>
@@ -47,11 +47,11 @@ namespace tyme.evt
         /// <param name="data">事件数据</param>
         protected static void SaveOrUpdate(string name, string data)
         {
-            var o = RegexExp + name;
+            var o = RegexExp.Replace("%s", Regex.Escape(name));
             var matcher = Regex.Match(Data, o);
             if (matcher.Success)
             {
-                Data = Regex.Replace(Data, o, data);
+                Data = Regex.Replace(Data, o, match => data);
             }
             else
             {

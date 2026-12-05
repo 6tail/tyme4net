@@ -1,4 +1,6 @@
-﻿namespace tyme.culture
+﻿using tyme.sixtycycle;
+
+namespace tyme.culture
 {
     /// <summary>
     /// 方位
@@ -45,6 +47,27 @@
         public static Direction FromName(string name)
         {
             return new Direction(name);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="month">月干支</param>
+        public static Direction MonthJupiter(SixtyCycle month)
+        {
+            var n = new[] { 7, -1, 1, 3 }[month.EarthBranch.Next(-2).Index % 4];
+            return n == -1 ? month.HeavenStem.Direction : FromIndex(n);
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="yearJupiter">年太岁方位</param>
+        /// <param name="day">日干支</param>
+        public static Direction DayJupiter(Direction yearJupiter, SixtyCycle day)
+        {
+            var index = day.Index;
+            return index % 12 < 6 ? Element.FromIndex(index / 12).GetDirection() : yearJupiter;
         }
 
         /// <summary>
