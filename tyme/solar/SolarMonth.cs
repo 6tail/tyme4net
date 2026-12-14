@@ -7,7 +7,7 @@ namespace tyme.solar
     /// <summary>
     /// 公历月
     /// </summary>
-    public class SolarMonth : MonthUnit
+    public class SolarMonth : AbstractMonth
     {
         /// <summary>
         /// 名称
@@ -23,7 +23,12 @@ namespace tyme.solar
         /// 公历年
         /// </summary>
         public SolarYear SolarYear => SolarYear.FromYear(Year);
-        
+
+        /// <summary>
+        /// 抽象年
+        /// </summary>
+        public override AbstractYear AbstractYear => SolarYear;
+
         /// <summary>
         /// 验证
         /// </summary>
@@ -32,10 +37,7 @@ namespace tyme.solar
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year, int month)
         {
-            if (month < 1 || month > 12)
-            {
-                throw new ArgumentException("illegal solar month: " + month);
-            }
+            ValidateRange(month, 1, 12, "solar month");
 
             SolarYear.Validate(year);
         }
@@ -46,11 +48,9 @@ namespace tyme.solar
         /// <param name="year">年</param>
         /// <param name="month">月</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarMonth(int year, int month)
+        public SolarMonth(int year, int month) : base(year, month)
         {
             Validate(year, month);
-            Year = year;
-            Month = month;
         }
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace tyme.solar
         /// <summary>
         /// 天数（1582年10月只有21天)
         /// </summary>
-        public int DayCount
+        public override int DayCount
         {
             get
             {
@@ -103,15 +103,6 @@ namespace tyme.solar
         }
 
         /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return SolarYear + GetName();
-        }
-
-        /// <summary>
         /// 推移
         /// </summary>
         /// <param name="n">推移步数</param>
@@ -126,16 +117,6 @@ namespace tyme.solar
         /// 公历季度
         /// </summary>
         public SolarSeason Season => SolarSeason.FromIndex(Year, IndexInYear / 3);
-
-        /// <summary>
-        /// 周数
-        /// </summary>
-        /// <param name="start">起始星期，1234560分别代表星期一至星期天</param>
-        /// <returns>周数</returns>
-        public int GetWeekCount(int start)
-        {
-            return (IndexOf(SolarDay.FromYmd(Year, Month, 1).Week.Index - start, 7) + DayCount + 6) / 7;
-        }
 
         /// <summary>
         /// 本月的公历周列表
@@ -187,10 +168,10 @@ namespace tyme.solar
                 return l;
             }
         }
-        
+
         /// <summary>
         /// 本月第1天
         /// </summary>
-        public SolarDay FirstDay => SolarDay.FromYmd(Year, Month, 1);
+        public override AbstractDay FirstDay => SolarDay.FromYmd(Year, Month, 1);
     }
 }

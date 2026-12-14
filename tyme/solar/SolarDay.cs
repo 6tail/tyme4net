@@ -21,7 +21,7 @@ namespace tyme.solar
     /// <summary>
     /// 公历日
     /// </summary>
-    public class SolarDay : DayUnit
+    public class SolarDay : AbstractDay
     {
         /// <summary>
         /// 名称
@@ -67,12 +67,9 @@ namespace tyme.solar
         /// <param name="month">月</param>
         /// <param name="day">日</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarDay(int year, int month, int day)
+        public SolarDay(int year, int month, int day) : base(year, month, day)
         {
             Validate(year, month, day);
-            Year = year;
-            Month = month;
-            Day = day;
         }
 
         /// <summary>
@@ -91,7 +88,7 @@ namespace tyme.solar
         /// <summary>
         /// 星期
         /// </summary>
-        public Week Week => GetJulianDay().Week;
+        public override Week Week => GetJulianDay().Week;
 
         /// <summary>
         /// 星座
@@ -394,7 +391,7 @@ namespace tyme.solar
                 days += m.DayCount;
             }
 
-            return LunarDay.FromYmd(m.Year, m.MonthWithLeap, days + 1);
+            return LunarDay.FromYmd(m.Year, m.MonthValue, days + 1);
         }
 
         /// <summary>
@@ -433,7 +430,7 @@ namespace tyme.solar
             get
             {
                 var month = GetLunarDay().LunarMonth.Next(1);
-                var p = Phase.FromIndex(month.Year, month.MonthWithLeap, 0);
+                var p = Phase.FromIndex(month.Year, month.MonthValue, 0);
                 var d = p.SolarDay;
                 while (d.IsAfter(this))
                 {

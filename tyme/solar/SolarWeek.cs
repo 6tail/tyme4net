@@ -7,12 +7,17 @@ namespace tyme.solar
     /// <summary>
     /// 公历周
     /// </summary>
-    public class SolarWeek : WeekUnit
+    public class SolarWeek : AbstractWeek
     {
         /// <summary>
         /// 公历月
         /// </summary>
         public SolarMonth SolarMonth => SolarMonth.FromYm(Year, Month);
+
+        /// <summary>
+        /// 抽象月
+        /// </summary>
+        public override AbstractMonth AbstractMonth => SolarMonth;
 
         /// <summary>
         /// 验证
@@ -40,13 +45,9 @@ namespace tyme.solar
         /// <param name="index">索引值，0-5</param>
         /// <param name="start">起始星期，1234560分别代表星期一至星期天</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarWeek(int year, int month, int index, int start)
+        public SolarWeek(int year, int month, int index, int start) : base(year, month, index, start)
         {
             Validate(year, month, index, start);
-            Year = year;
-            Month = month;
-            Index = index;
-            Start = start;
         }
 
         /// <summary>
@@ -91,15 +92,6 @@ namespace tyme.solar
         public override string GetName()
         {
             return Names[Index];
-        }
-
-        /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return SolarMonth + GetName();
         }
 
         /// <summary>

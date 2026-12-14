@@ -7,12 +7,17 @@ namespace tyme.lunar
     /// <summary>
     /// 农历周
     /// </summary>
-    public class LunarWeek : WeekUnit
+    public class LunarWeek : AbstractWeek
     {
         /// <summary>
         /// 农历
         /// </summary>
         public LunarMonth LunarMonth => LunarMonth.FromYm(Year, Month);
+
+        /// <summary>
+        /// 抽象月
+        /// </summary>
+        public override AbstractMonth AbstractMonth => LunarMonth;
         
         /// <summary>
         /// 验证
@@ -40,13 +45,9 @@ namespace tyme.lunar
         /// <param name="index">索引值</param>
         /// <param name="start">起始星期，1234560分别代表星期一至星期天</param>
         /// <exception cref="ArgumentException"></exception>
-        public LunarWeek(int year, int month, int index, int start)
+        public LunarWeek(int year, int month, int index, int start) : base(year, month, index, start)
         {
             Validate(year, month, index, start);
-            Year = year;
-            Month = month;
-            Index = index;
-            Start = start;
         }
 
         /// <summary>
@@ -70,15 +71,6 @@ namespace tyme.lunar
         public override string GetName()
         {
             return Names[Index];
-        }
-
-        /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return LunarMonth + GetName();
         }
 
         /// <summary>
@@ -119,7 +111,7 @@ namespace tyme.lunar
                 }
             }
 
-            return FromYm(m.Year, m.MonthWithLeap, d, Start);
+            return FromYm(m.Year, m.MonthValue, d, Start);
         }
 
         /// <summary>

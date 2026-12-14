@@ -139,24 +139,7 @@ namespace tyme.sixtycycle
         /// <summary>
         /// 九星
         /// </summary>
-        public NineStar NineStar
-        {
-            get
-            {
-                var solar = SolarTime.SolarDay;
-                var dongZhi = SolarTerm.FromIndex(solar.Year, 0);
-                var earthBranchIndex = IndexInDay % 12;
-                var index = 8 - 3 * (Day.EarthBranch.Index % 3);
-                if (!solar.IsBefore(dongZhi.JulianDay.GetSolarDay()) && solar.IsBefore(dongZhi.Next(12).JulianDay.GetSolarDay()))
-                {
-                    index = 8 + earthBranchIndex - index;
-                } else {
-                    index -= earthBranchIndex;
-                }
-                
-                return NineStar.FromIndex(index);
-            }
-        }
+        public NineStar NineStar => NineStar.FromHour(SolarTime.SolarDay, Day, IndexInDay);
 
         /// <summary>
         /// 八字

@@ -1,5 +1,7 @@
 ﻿namespace tyme
 {
+    using System;
+
     /// <summary>
     /// 传统文化抽象
     /// </summary>
@@ -64,6 +66,14 @@
         public static bool operator !=(AbstractCulture left, AbstractCulture right)
         {
             return !(left == right);
+        }
+
+        internal static void ValidateRange(int value, int min, int max, string field)
+        {
+            if (value < min || value > max)
+            {
+                throw new ArgumentException($"illegal {field}: {value}");
+            }
         }
 
         /// <summary>

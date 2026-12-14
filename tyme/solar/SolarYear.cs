@@ -7,7 +7,7 @@ namespace tyme.solar
     /// <summary>
     /// 公历年
     /// </summary>
-    public class SolarYear : YearUnit
+    public class SolarYear : AbstractYear
     {
 
         /// <summary>
@@ -17,10 +17,7 @@ namespace tyme.solar
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year)
         {
-            if (year < 1 || year > 9999)
-            {
-                throw new ArgumentException("illegal solar year: " + year);
-            }
+            ValidateRange(year, 1, 9999, "solar year");
         }
 
         /// <summary>
@@ -28,10 +25,9 @@ namespace tyme.solar
         /// </summary>
         /// <param name="year">公历年</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarYear(int year)
+        public SolarYear(int year) : base(year)
         {
             Validate(year);
-            Year = year;
         }
 
         /// <summary>
@@ -78,22 +74,13 @@ namespace tyme.solar
         }
 
         /// <summary>
-        /// 名称
-        /// </summary>
-        /// <returns>名称</returns>
-        public override string GetName()
-        {
-            return Year + "年";
-        }
-
-        /// <summary>
         /// 推移
         /// </summary>
         /// <param name="n">推移步数</param>
         /// <returns>推移后的公历年</returns>
         public new SolarYear Next(int n)
         {
-            return FromYear(Year + n);
+            return new SolarYear(Year + n);
         }
 
         /// <summary>

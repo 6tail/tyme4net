@@ -17,7 +17,7 @@ namespace tyme.lunar
     /// <summary>
     /// 农历日
     /// </summary>
-    public class LunarDay : DayUnit
+    public class LunarDay : AbstractDay
     {
         /// <summary>
         /// 名称
@@ -57,12 +57,9 @@ namespace tyme.lunar
         /// <param name="month">农历月，闰月为负</param>
         /// <param name="day">农历日</param>
         /// <exception cref="ArgumentException"></exception>
-        public LunarDay(int year, int month, int day)
+        public LunarDay(int year, int month, int day) : base(year, month, day)
         {
             Validate(year, month, day);
-            Year = year;
-            Month = month;
-            Day = day;
         }
 
         /// <summary>
@@ -151,7 +148,7 @@ namespace tyme.lunar
         /// <summary>
         /// 星期
         /// </summary>
-        public Week Week => GetSolarDay().Week;
+        public override Week Week => GetSolarDay().Week;
 
         /// <summary>
         /// 当天的年干支（立春换）
@@ -204,7 +201,7 @@ namespace tyme.lunar
             {
                 var today = GetSolarDay();
                 var m = LunarMonth.Next(1);
-                var p = Phase.FromIndex(m.Year, m.MonthWithLeap, 0);
+                var p = Phase.FromIndex(m.Year, m.MonthValue, 0);
                 var d = p.SolarDay;
                 while (d.IsAfter(today))
                 {

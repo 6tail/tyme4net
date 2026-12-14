@@ -1,4 +1,8 @@
-﻿namespace tyme.culture.star.nine
+﻿using tyme.sixtycycle;
+using tyme.solar;
+using tyme.unit;
+
+namespace tyme.culture.star.nine
 {
     /// <summary>
     /// 九星
@@ -53,6 +57,47 @@
         public static NineStar FromName(string name)
         {
             return new NineStar(name);
+        }
+
+        /// <summary>
+        /// 由传统年和干支月初始化
+        /// </summary>
+        /// <param name="year">传统年</param>
+        /// <param name="month">干支月</param>
+        /// <returns>九星</returns>
+        public static NineStar FromYm(AbstractTraditionalYear year, SixtyCycle month)
+        {
+            var index = month.EarthBranch.Index;
+            if (index < 2)
+            {
+                index += 3;
+            }
+
+            return FromIndex(27 - year.SixtyCycle.EarthBranch.Index % 3 * 3 - index);
+        }
+
+        /// <summary>
+        /// 由公历日、日干支和时辰索引初始化
+        /// </summary>
+        /// <param name="solarDay">公历日</param>
+        /// <param name="daySixtyCycle">日干支</param>
+        /// <param name="hourIndexInDay">时辰索引</param>
+        /// <returns>九星</returns>
+        public static NineStar FromHour(SolarDay solarDay, SixtyCycle daySixtyCycle, int hourIndexInDay)
+        {
+            var dongZhi = SolarTerm.FromIndex(solarDay.Year, 0);
+            var earthBranchIndex = hourIndexInDay % 12;
+            var index = 8 - 3 * (daySixtyCycle.EarthBranch.Index % 3);
+            if (!solarDay.IsBefore(dongZhi.JulianDay.GetSolarDay()) && solarDay.IsBefore(dongZhi.Next(12).JulianDay.GetSolarDay()))
+            {
+                index = 8 + earthBranchIndex - index;
+            }
+            else
+            {
+                index -= earthBranchIndex;
+            }
+
+            return FromIndex(index);
         }
 
         /// <summary>

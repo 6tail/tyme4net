@@ -1,6 +1,7 @@
 ﻿using System;
 using tyme.culture;
 using tyme.solar;
+using tyme.unit;
 
 namespace tyme.jd
 {
@@ -95,7 +96,8 @@ namespace tyme.jd
         /// <returns>公历日</returns>
         public SolarDay GetSolarDay()
         {
-            return GetSolarTime().SolarDay;
+            var u = GetSecondUnit(false);
+            return SolarDay.FromYmd(u.Year, u.Month, u.Day);
         }
 
         /// <summary>
@@ -103,6 +105,18 @@ namespace tyme.jd
         /// </summary>
         /// <returns>公历时刻</returns>
         public SolarTime GetSolarTime()
+        {
+            var u = GetSecondUnit(true);
+            var y = u.Year;
+            var m = u.Month;
+            var d = u.Day;
+            var hour = u.Hour;
+            var minute = u.Minute;
+            var second = u.Second;
+            return second < 60 ? SolarTime.FromYmdHms(y, m, d, hour, minute, second) : SolarTime.FromYmdHms(y, m, d, hour, minute, second - 60).Next(60);
+        }
+
+        private SecondUnit GetSecondUnit(bool withTime)
         {
             var d = (int)(Day + 0.5);
             var f = Day + 0.5 - d;
@@ -129,17 +143,24 @@ namespace tyme.jd
             m -= 1;
             y -= 4715;
 
-            f *= 24;
-            var hour = (int)f;
+            var hour = 0;
+            var minute = 0;
+            var second = 0;
+            if (withTime)
+            {
+                f *= 24;
+                hour = (int)f;
 
-            f -= hour;
-            f *= 60;
-            var minute = (int)f;
+                f -= hour;
+                f *= 60;
+                minute = (int)f;
 
-            f -= minute;
-            f *= 60;
-            var second = (int)Math.Round(f);
-            return second < 60 ? SolarTime.FromYmdHms(y, m, d, hour, minute, second) : SolarTime.FromYmdHms(y, m, d, hour, minute, second - 60).Next(60);
+                f -= minute;
+                f *= 60;
+                second = (int)Math.Round(f);
+            }
+
+            return new SecondUnitValue(y, m, d, hour, minute, second);
         }
 
         /// <summary>

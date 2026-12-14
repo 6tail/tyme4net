@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using tyme.enums;
 using tyme.lunar;
 using tyme.solar;
+using tyme.unit;
 
 namespace tyme.evt
 {
@@ -90,15 +91,15 @@ namespace tyme.evt
         /// 从数据取年月
         /// </summary>
         /// <param name="year">年</param>
-        /// <returns>年月数组</returns>
-        public int[] GetMonth(int year) {
+        /// <returns>年月</returns>
+        public MonthUnit GetMonth(int year) {
             var y = year;
             var m = GetValue(2);
             if (m > 12) {
                 m = 1;
                 y += 1;
             }
-            return new[] {y, m};
+            return new MonthUnitValue(y, m);
         }
 
         /// <summary>
@@ -231,8 +232,8 @@ namespace tyme.evt
         protected SolarDay GetSolarDayBySolarDay(int year)
         {
             var month = GetMonth(year);
-            var y = month[0];
-            var m = month[1];
+            var y = month.Year;
+            var m = month.Month;
             var d = GetValue(3);
             var delay = GetValue(4);
             var lastDay = SolarMonth.FromYm(y, m).DayCount;
@@ -268,8 +269,8 @@ namespace tyme.evt
         protected SolarDay GetSolarDayByLunarDay(int year)
         {
             var month = GetMonth(year);
-            var y = month[0];
-            var m = month[1];
+            var y = month.Year;
+            var m = month.Month;
             var d = GetValue(3);
             var delay = GetValue(4);
             var lastDay = LunarMonth.FromYm(y, m).DayCount;
@@ -318,7 +319,7 @@ namespace tyme.evt
             if (n > 0)
             {
                 // 当月第1天
-                d = m.FirstDay;
+                d = (SolarDay)m.FirstDay;
                 // 往后找第几个星期几
                 return d.Next(d.Week.StepsTo(w) + 7 * n - 7);
             }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using tyme.unit;
 
@@ -7,17 +7,16 @@ namespace tyme.hijri
     /// <summary>
     /// 回历年
     /// </summary>
-    public class HijriYear : YearUnit
+    public class HijriYear : AbstractYear
     {
         /// <summary>
         /// 初始化
         /// </summary>
         /// <param name="year">回历年</param>
         /// <exception cref="ArgumentException"></exception>
-        public HijriYear(int year)
+        public HijriYear(int year) : base(year)
         {
             Validate(year);
-            Year = year;
         }
 
         /// <summary>
@@ -27,10 +26,7 @@ namespace tyme.hijri
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year)
         {
-            if (year < -640 || year > 9666)
-            {
-                throw new ArgumentException("illegal hijri year: " + year);
-            }
+            ValidateRange(year, -640, 9666, "hijri year");
         }
 
         /// <summary>
@@ -62,15 +58,6 @@ namespace tyme.hijri
         }
 
         /// <summary>
-        /// 名称
-        /// </summary>
-        /// <returns>名称</returns>
-        public override string GetName()
-        {
-            return Year + "年";
-        }
-
-        /// <summary>
         /// 推移
         /// </summary>
         /// <param name="n">推移步数</param>
@@ -92,6 +79,7 @@ namespace tyme.hijri
                 {
                     l.Add(new HijriMonth(Year, i));
                 }
+
                 return l;
             }
         }

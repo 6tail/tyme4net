@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using tyme.culture;
-using tyme.culture.star.nine;
-using tyme.sixtycycle;
 using tyme.unit;
 
 namespace tyme.lunar
@@ -11,7 +9,7 @@ namespace tyme.lunar
     /// <summary>
     /// 农历年
     /// </summary>
-    public class LunarYear : YearUnit
+    public class LunarYear : AbstractTraditionalYear
     {
         /// <summary>
         /// 缓存{闰月:年}
@@ -67,10 +65,7 @@ namespace tyme.lunar
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year)
         {
-            if (year < -1 || year > 9999)
-            {
-                throw new ArgumentException("illegal lunar year: " + year);
-            }
+            ValidateRange(year, -1, 9999, "lunar year");
         }
 
         /// <summary>
@@ -78,11 +73,9 @@ namespace tyme.lunar
         /// </summary>
         /// <param name="year">农历年</param>
         /// <exception cref="ArgumentException"></exception>
-        public LunarYear(int year)
+        public LunarYear(int year) : base(year)
         {
             Validate(year);
-
-            Year = year;
         }
 
         /// <summary>
@@ -100,11 +93,6 @@ namespace tyme.lunar
         /// 天数
         /// </summary>
         public int DayCount => Months.Sum(m => m.DayCount);
-
-        /// <summary>
-        /// 月数
-        /// </summary>
-        public int MonthCount => LeapMonth < 1 ? 12 : 13;
 
         /// <summary>
         /// 名称
@@ -126,29 +114,9 @@ namespace tyme.lunar
         }
 
         /// <summary>
-        /// 干支
-        /// </summary>
-        public SixtyCycle SixtyCycle => SixtyCycle.FromIndex(Year - 4);
-
-        /// <summary>
-        /// 运
-        /// </summary>
-        public Twenty Twenty => Twenty.FromIndex((int)Math.Floor((Year - 1864) / 20D));
-
-        /// <summary>
-        /// 九星
-        /// </summary>
-        public NineStar NineStar => NineStar.FromIndex(63 + Twenty.Sixty.Index * 3 - SixtyCycle.Index);
-
-        /// <summary>
-        /// 太岁方位
-        /// </summary>
-        public Direction JupiterDirection => Direction.FromIndex(new[] { 0, 7, 7, 2, 3, 3, 8, 1, 1, 6, 0, 0 }[SixtyCycle.EarthBranch.Index]);
-
-        /// <summary>
         /// 闰月数字，1代表闰1月，0代表无闰月
         /// </summary>
-        public int LeapMonth
+        public override int LeapMonth
         {
             get
             {
@@ -159,7 +127,7 @@ namespace tyme.lunar
 
                 for (int i = 0, j = Leap.Count; i < j; i++)
                 {
-                    if (Leap[i].Contains(Year))
+                    if (Leap[i].BinarySearch(Year) >= 0)
                     {
                         return i + 1;
                     }
@@ -181,9 +149,9 @@ namespace tyme.lunar
         {
             get
             {
-                var l = new List<LunarMonth>(13);
                 var leapMonth = LeapMonth;
-                for (var i =  1; i < 13; i++)
+                var l = new List<LunarMonth>(MonthCount);
+                for (var i = 1; i < 13; i++)
                 {
                     l.Add(LunarMonth.FromYm(Year, i));
                     if (i == leapMonth)

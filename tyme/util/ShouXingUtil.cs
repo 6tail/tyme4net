@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace tyme.util
 {
@@ -7,6 +8,49 @@ namespace tyme.util
     /// </summary>
     public class ShouXingUtil
     {
+        /// <summary>
+        /// 气缓存
+        /// </summary>
+        private static readonly List<(double Jd, double Value)> QiCache = new List<(double, double)>();
+
+        /// <summary>
+        /// 朔缓存
+        /// </summary>
+        private static readonly List<(double Jd, double Value)> ShuoCache = new List<(double, double)>();
+
+        private static readonly object CacheLock = new object();
+
+        private static bool TryGetCache(List<(double Jd, double Value)> cache, double jd, out double value)
+        {
+            lock (CacheLock)
+            {
+                for (var i = 0; i < cache.Count; i++)
+                {
+                    if (cache[i].Jd == jd)
+                    {
+                        value = cache[i].Value;
+                        return true;
+                    }
+                }
+            }
+
+            value = 0;
+            return false;
+        }
+
+        private static void PutCache(List<(double Jd, double Value)> cache, double jd, double value)
+        {
+            lock (CacheLock)
+            {
+                if (cache.Count >= 13)
+                {
+                    cache.RemoveAt(0);
+                }
+
+                cache.Add((jd, value));
+            }
+        }
+
         /// <summary>
         /// 2π
         /// </summary>
@@ -1119,6 +1163,12 @@ namespace tyme.util
         /// <returns>儒略日</returns>
         public static double CalcShuo(double jd)
         {
+            var key = jd;
+            if (TryGetCache(ShuoCache, key, out var cached))
+            {
+                return cached;
+            }
+
             var size = ShuoKb.Length;
             double d = 0;
             const int pc = 14;
@@ -1164,6 +1214,7 @@ namespace tyme.util
                 }
             }
 
+            PutCache(ShuoCache, key, d);
             return d;
         }
 
@@ -1174,6 +1225,12 @@ namespace tyme.util
         /// <returns>儒略日</returns>
         public static double CalcQi(double jd)
         {
+            var key = jd;
+            if (TryGetCache(QiCache, key, out var cached))
+            {
+                return cached;
+            }
+
             var size = QiKb.Length;
             double d = 0;
             const int pc = 7;
@@ -1219,6 +1276,7 @@ namespace tyme.util
                 }
             }
 
+            PutCache(QiCache, key, d);
             return d;
         }
 

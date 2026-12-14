@@ -110,29 +110,11 @@ namespace tyme.sixtycycle
         /// <summary>
         /// 九星
         /// </summary>
-        public NineStar NineStar
-        {
-            get
-            {
-                var index = Month.EarthBranch.Index;
-                if (index < 2)
-                {
-                    index += 3;
-                }
-
-                return NineStar.FromIndex(27 - Year.EarthBranch.Index % 3 * 3 - index);
-            }
-        }
+        public NineStar NineStar => NineStar.FromYm(SixtyCycleYear, Month);
 
         /// <summary>
         /// 太岁方位
         /// </summary>
-        public Direction JupiterDirection
-        {
-            get
-            {
-                return Direction.MonthJupiter(Month);
-            }
-        }
+        public Direction JupiterDirection => Direction.MonthJupiter(Month);
     }
 }

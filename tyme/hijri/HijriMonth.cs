@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using tyme.unit;
 
@@ -7,7 +7,7 @@ namespace tyme.hijri
     /// <summary>
     /// 回历月
     /// </summary>
-    public class HijriMonth : MonthUnit
+    public class HijriMonth : AbstractMonth
     {
         /// <summary>
         /// 名称
@@ -22,10 +22,7 @@ namespace tyme.hijri
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year, int month)
         {
-            if (month < 1 || month > 12)
-            {
-                throw new ArgumentException("illegal hijri month: " + month);
-            }
+            ValidateRange(month, 1, 12, "hijri month");
             HijriYear.Validate(year);
         }
 
@@ -35,11 +32,9 @@ namespace tyme.hijri
         /// <param name="year">回历年</param>
         /// <param name="month">回历月</param>
         /// <exception cref="ArgumentException"></exception>
-        public HijriMonth(int year, int month)
+        public HijriMonth(int year, int month) : base(year, month)
         {
             Validate(year, month);
-            Year = year;
-            Month = month;
         }
 
         /// <summary>
@@ -60,9 +55,14 @@ namespace tyme.hijri
         public HijriYear HijriYear => new HijriYear(Year);
 
         /// <summary>
+        /// 抽象年
+        /// </summary>
+        public override AbstractYear AbstractYear => HijriYear;
+
+        /// <summary>
         /// 天数（单数月30天，双数月29天，闰年第12月30天)
         /// </summary>
-        public int DayCount
+        public override int DayCount
         {
             get
             {
@@ -89,15 +89,6 @@ namespace tyme.hijri
             return Names[IndexInYear];
         }
         
-        /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return HijriYear + GetName();
-        }
-
         /// <summary>
         /// 推移
         /// </summary>
@@ -130,6 +121,6 @@ namespace tyme.hijri
         /// <summary>
         /// 首日
         /// </summary>
-        public HijriDay FirstDay => new HijriDay(Year, Month, 1);
+        public override AbstractDay FirstDay => new HijriDay(Year, Month, 1);
     }
 }

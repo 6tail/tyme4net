@@ -1,4 +1,4 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using tyme.solar;
 
@@ -87,17 +87,16 @@ namespace tyme.holiday
         /// <returns>推移后的法定假日</returns>
         public new LegalHoliday Next(int n)
         {
+            var y = Day.Year;
             if (n == 0)
             {
-                return FromYmd(Day.Year, Day.Month, Day.Day);
+                return FromYmd(y, Day.Month, Day.Day);
             }
 
-            var today = $"{Day.Year:D4}{Day.Month:D2}{Day.Day:D2}";
-            var matches = Regex.Matches(Data, $@"{Day.Year:D4}\d{{4}}[0-1][0-8][\+|-]\d{{2}}");
-            var data = (from Match match in matches select match.Value).ToList();
+            var today = $"{y:D4}{Day.Month:D2}{Day.Day:D2}";
+            var data = FindData(y);
             var index = -1;
-            var size = data.Count;
-            for (var i = 0; i < size; i++)
+            for (int i = 0, j = data.Count; i < j; i++)
             {
                 if (data[i].StartsWith(today))
                 {
@@ -112,64 +111,27 @@ namespace tyme.holiday
             }
 
             index += n;
-            var y = Day.Year;
-            if (n > 0)
+            var size = data.Count;
+            while (index < 0 || index >= size)
             {
-                while (index >= size)
+                if (index >= size)
                 {
                     index -= size;
                     y += 1;
-                    data.Clear();
-                    matches = Regex.Matches(Data, $@"{y:D4}\d{{4}}[0-1][0-8][\+|-]\d{{2}}");
-                    data.AddRange(from Match match in matches select match.Value);
-
-                    size = data.Count;
-                    if (size < 1)
-                    {
-                        return null;
-                    }
                 }
-            }
-            else
-            {
-                while (index < 0)
+                else
                 {
                     y -= 1;
-                    data.Clear();
-                    matches = Regex.Matches(Data, $@"{y:D4}\d{{4}}[0-1][0-8][\+|-]\d{{2}}");
-                    data.AddRange(from Match match in matches select match.Value);
-
-                    size = data.Count;
-                    if (size < 1)
-                    {
-                        return null;
-                    }
-
-                    index += size;
-                }
-            }
-
-            var forward = n > 0;
-            var add = forward ? 1 : -1;
-            while (forward ? (index >= size) : (index < 0))
-            {
-                if (forward)
-                {
-                    index -= size;
                 }
 
-                y += add;
-                data.Clear();
-                matches = Regex.Matches(Data, $@"{y:D4}\d{{4}}[0-1][0-8][\+|-]\d{{2}}");
-                data.AddRange(from Match match in matches select match.Value);
-
+                data = FindData(y);
                 size = data.Count;
                 if (size < 1)
                 {
                     return null;
                 }
 
-                if (!forward)
+                if (index < 0)
                 {
                     index += size;
                 }
@@ -178,6 +140,18 @@ namespace tyme.holiday
             var d = data[index];
             return new LegalHoliday(int.Parse(d.Substring(0, 4)), int.Parse(d.Substring(4, 2)),
                 int.Parse(d.Substring(6, 2)), d);
+        }
+
+        private static List<string> FindData(int year)
+        {
+            var matches = Regex.Matches(Data, $@"{year:D4}\d{{4}}[0-1][0-8][\+|-]\d{{2}}");
+            var l = new List<string>(matches.Count);
+            foreach (Match match in matches)
+            {
+                l.Add(match.Value);
+            }
+
+            return l;
         }
     }
 }

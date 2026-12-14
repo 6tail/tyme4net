@@ -44,15 +44,9 @@ namespace tyme.solar
         /// <param name="minute">分</param>
         /// <param name="second">秒</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarTime(int year, int month, int day, int hour, int minute, int second)
+        public SolarTime(int year, int month, int day, int hour, int minute, int second) : base(year, month, day, hour, minute, second)
         {
             Validate(year, month, day, hour, minute, second);
-            Year = year;
-            Month = month;
-            Day = day;
-            Hour = hour;
-            Minute = minute;
-            Second = second;
         }
 
         /// <summary>
@@ -259,7 +253,7 @@ namespace tyme.solar
             get
             {
                 var month = GetLunarHour().LunarDay.LunarMonth.Next(1);
-                var p = Phase.FromIndex(month.Year, month.MonthWithLeap, 0);
+                var p = Phase.FromIndex(month.Year, month.MonthValue, 0);
                 while (p.SolarTime.IsAfter(this))
                 {
                     p = p.Next(-1);

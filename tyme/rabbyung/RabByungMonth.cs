@@ -9,7 +9,7 @@ namespace tyme.rabbyung
     /// <summary>
     /// 藏历月，仅支持藏历1950年十二月至藏历2050年十二月
     /// </summary>
-    public class RabByungMonth : MonthUnit
+    public class RabByungMonth : AbstractLeapMonth
     {
         /// <summary>
         /// 缓存
@@ -20,11 +20,6 @@ namespace tyme.rabbyung
         /// 别名
         /// </summary>
         public static string[] Aliases = { "神变月", "苦行月", "具香月", "萨嘎月", "作净月", "明净月", "具醉月", "具贤月", "天降月", "持众月", "庄严月", "满意月" };
-
-        /// <summary>
-        /// 是否闰月
-        /// </summary>
-        public bool IsLeap { get; }
 
         static RabByungMonth()
         {
@@ -89,12 +84,9 @@ namespace tyme.rabbyung
         /// </summary>
         /// <param name="year">藏历年</param>
         /// <param name="month">藏历月，闰月为负</param>
-        public RabByungMonth(int year, int month)
+        public RabByungMonth(int year, int month) : base(year, month)
         {
             Validate(year, month);
-            Year = year;
-            Month = Math.Abs(month);
-            IsLeap = month < 0;
         }
 
         /// <summary>
@@ -113,34 +105,9 @@ namespace tyme.rabbyung
         public RabByungYear RabByungYear => RabByungYear.FromYear(Year);
 
         /// <summary>
-        /// 月，当月为闰月时，返回负数
+        /// 抽象年
         /// </summary>
-        public int MonthWithLeap => IsLeap ? -Month : Month;
-
-        /// <summary>
-        /// 位于当年的索引(0-12)
-        /// </summary>
-        public int IndexInYear
-        {
-            get
-            {
-                var index = Month - 1;
-                if (IsLeap)
-                {
-                    index += 1;
-                }
-                else
-                {
-                    var leapMonth = RabByungYear.LeapMonth;
-                    if (leapMonth > 0 && Month > leapMonth)
-                    {
-                        index += 1;
-                    }
-                }
-
-                return index;
-            }
-        }
+        public override AbstractYear AbstractYear => RabByungYear;
 
         /// <summary>
         /// 名称
@@ -158,15 +125,6 @@ namespace tyme.rabbyung
         public string Alias => (IsLeap ? "闰" : "") + Aliases[Month - 1];
 
         /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return RabByungYear + GetName();
-        }
-
-        /// <summary>
         /// 推移
         /// </summary>
         /// <param name="n">推移月数</param>
@@ -175,7 +133,7 @@ namespace tyme.rabbyung
         {
             if (n == 0)
             {
-                return FromYm(Year, MonthWithLeap);
+                return FromYm(Year, MonthValue);
             }
 
             var m = IndexInYear + 1 + n;
@@ -218,12 +176,12 @@ namespace tyme.rabbyung
         /// <summary>
         /// 首日
         /// </summary>
-        public RabByungDay FirstDay => new RabByungDay(Year, MonthWithLeap, 1);
+        public override AbstractDay FirstDay => new RabByungDay(Year, MonthValue, 1);
 
         /// <summary>
         /// 当月天数
         /// </summary>
-        public int DayCount => 30 + LeapDays.Count - MissDays.Count;
+        public override int DayCount => 30 + LeapDays.Count - MissDays.Count;
 
         /// <summary>
         /// 本月的藏历日列表
@@ -233,7 +191,7 @@ namespace tyme.rabbyung
             get
             {
                 var l = new List<RabByungDay>();
-                var m = MonthWithLeap;
+                var m = MonthValue;
                 var missDays = MissDays;
                 var leapDays = LeapDays;
                 for (var i = 1; i < 31; i++)

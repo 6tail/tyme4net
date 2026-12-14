@@ -54,15 +54,9 @@ namespace tyme.lunar
         /// <param name="minute">分</param>
         /// <param name="second">秒</param>
         /// <exception cref="ArgumentException"></exception>
-        public LunarHour(int year, int month, int day, int hour, int minute, int second)
+        public LunarHour(int year, int month, int day, int hour, int minute, int second) : base(year, month, day, hour, minute, second)
         {
             Validate(year, month, day, hour, minute, second);
-            Year = year;
-            Month = month;
-            Day = day;
-            Hour = hour;
-            Minute = minute;
-            Second = second;
         }
 
         /// <summary>
@@ -206,26 +200,7 @@ namespace tyme.lunar
         /// <summary>
         /// 九星
         /// </summary>
-        public NineStar NineStar
-        {
-            get
-            {
-                var solar = LunarDay.GetSolarDay();
-                var dongZhi = SolarTerm.FromIndex(solar.Year, 0);
-                var earthBranchIndex = IndexInDay % 12;
-                var index = 8 - 3 * (LunarDay.SixtyCycle.EarthBranch.Index % 3);
-                if (!solar.IsBefore(dongZhi.JulianDay.GetSolarDay()) && solar.IsBefore(dongZhi.Next(12).JulianDay.GetSolarDay()))
-                {
-                    index = 8 + earthBranchIndex - index;
-                }
-                else
-                {
-                    index -= earthBranchIndex;
-                }
-
-                return NineStar.FromIndex(index);
-            }
-        }
+        public NineStar NineStar => NineStar.FromHour(LunarDay.GetSolarDay(), LunarDay.SixtyCycle, IndexInDay);
 
         /// <summary>
         /// 公历时刻

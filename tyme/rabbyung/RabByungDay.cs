@@ -1,4 +1,6 @@
 ﻿using System;
+using tyme.culture;
+using tyme.lunar;
 using tyme.solar;
 using tyme.unit;
 
@@ -7,13 +9,8 @@ namespace tyme.rabbyung
     /// <summary>
     /// 藏历日，仅支持藏历1950年十二月初一（公历1951年1月8日）至藏历2050年十二月三十（公历2051年2月11日）
     /// </summary>
-    public class RabByungDay : DayUnit
+    public class RabByungDay : AbstractDay
     {
-        /// <summary>
-        /// 名称
-        /// </summary>
-        public static string[] Names = { "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十" };
-
         /// <summary>
         /// 是否闰日
         /// </summary>
@@ -59,12 +56,9 @@ namespace tyme.rabbyung
         /// <param name="month">藏历月，闰月为负</param>
         /// <param name="day">藏历日，闰日为负</param>
         /// <exception cref="ArgumentException"></exception>
-        public RabByungDay(int year, int month, int day)
+        public RabByungDay(int year, int month, int day) : base(year, month, Math.Abs(day))
         {
             Validate(year, month, day);
-            Year = year;
-            Month = month;
-            Day = Math.Abs(day);
             IsLeap = day < 0;
         }
 
@@ -122,7 +116,7 @@ namespace tyme.rabbyung
                 }
             }
 
-            return new RabByungDay(m.Year, m.MonthWithLeap, day);
+            return new RabByungDay(m.Year, m.MonthValue, day);
         }
 
         /// <summary>
@@ -136,8 +130,13 @@ namespace tyme.rabbyung
         /// <returns>名称</returns>
         public override string GetName()
         {
-            return (IsLeap ? "闰" : "") + Names[Day - 1];
+            return (IsLeap ? "闰" : "") + LunarDay.Names[Day - 1];
         }
+
+        /// <summary>
+        /// 星期
+        /// </summary>
+        public override Week Week => GetSolarDay().Week;
 
         /// <summary>
         /// 完整描述

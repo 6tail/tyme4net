@@ -15,7 +15,7 @@ namespace tyme.lunar
     /// <summary>
     /// 农历月
     /// </summary>
-    public class LunarMonth : MonthUnit
+    public class LunarMonth : AbstractLeapMonth
     {
         /// <summary>
         /// 名称
@@ -23,14 +23,19 @@ namespace tyme.lunar
         public static string[] Names = { "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月" };
 
         /// <summary>
+        /// 缓存{年:各月初一的儒略日}
+        /// </summary>
+        protected static double[][] NewMoonCache { get; } = new double[10001][];
+
+        /// <summary>
         /// 农历年
         /// </summary>
         public LunarYear LunarYear => LunarYear.FromYear(Year);
 
         /// <summary>
-        /// 是否闰月
+        /// 抽象年
         /// </summary>
-        public bool IsLeap { get; }
+        public override AbstractYear AbstractYear => LunarYear;
 
         /// <summary>
         /// 验证
@@ -57,12 +62,9 @@ namespace tyme.lunar
         /// <param name="year">农历年</param>
         /// <param name="month">农历月，闰月为负</param>
         /// <exception cref="ArgumentException"></exception>
-        public LunarMonth(int year, int month)
+        public LunarMonth(int year, int month) : base(year, month)
         {
             Validate(year, month);
-            Year = year;
-            Month = Math.Abs(month);
-            IsLeap = month < 0;
         }
 
         /// <summary>
@@ -82,6 +84,25 @@ namespace tyme.lunar
         /// <returns>初一的儒略日</returns>
         protected double GetNewMoon()
         {
+            var m = IndexInYear;
+            var months = NewMoonCache[Year + 1];
+            if (null == months)
+            {
+                months = new double[13];
+                for (var i = 0; i < 13; i++)
+                {
+                    months[i] = double.NaN;
+                }
+
+                NewMoonCache[Year + 1] = months;
+            }
+
+            var v = months[m];
+            if (!double.IsNaN(v))
+            {
+                return v;
+            }
+
             // 冬至
             var dongZhiJd = SolarTerm.FromIndex(Year, 0).CursoryJulianDay;
 
@@ -104,38 +125,15 @@ namespace tyme.lunar
             }
 
             // 本月初一
-            return w + 29.5306 * (offset + IndexInYear);
-        }
-
-        /// <summary>
-        /// 位于当年的索引(0-12)
-        /// </summary>
-        public int IndexInYear
-        {
-            get
-            {
-                var index = Month - 1;
-                if (IsLeap)
-                {
-                    index += 1;
-                }
-                else
-                {
-                    var leapMonth = LunarYear.FromYear(Year).LeapMonth;
-                    if (leapMonth > 0 && Month > leapMonth)
-                    {
-                        index += 1;
-                    }
-                }
-
-                return index;
-            }
+            v = w + 29.5306 * (offset + m);
+            months[m] = v;
+            return v;
         }
 
         /// <summary>
         /// 天数(大月30天，小月29天)
         /// </summary>
-        public int DayCount
+        public override int DayCount
         {
             get
             {
@@ -151,26 +149,12 @@ namespace tyme.lunar
         public JulianDay FirstJulianDay => JulianDay.FromJulianDay(JulianDay.J2000 + ShouXingUtil.CalcShuo(GetNewMoon()));
 
         /// <summary>
-        /// 月，当月为闰月时，返回负数
-        /// </summary>
-        public int MonthWithLeap => IsLeap ? -Month : Month;
-
-        /// <summary>
         /// 名称，依据国家标准《农历的编算和颁行》GB/T 33661-2017中农历月的命名方法。
         /// </summary>
         /// <returns>名称</returns>
         public override string GetName()
         {
             return (IsLeap ? "闰" : "") + Names[Month - 1];
-        }
-
-        /// <summary>
-        /// 完整描述
-        /// </summary>
-        /// <returns>完整描述</returns>
-        public override string ToString()
-        {
-            return LunarYear + GetName();
         }
 
         /// <summary>
@@ -182,7 +166,7 @@ namespace tyme.lunar
         {
             if (n == 0)
             {
-                return FromYm(Year, MonthWithLeap);
+                return FromYm(Year, MonthValue);
             }
 
             var m = IndexInYear + 1 + n;
@@ -228,16 +212,6 @@ namespace tyme.lunar
         public LunarSeason Season => LunarSeason.FromIndex(Month - 1);
 
         /// <summary>
-        /// 周数
-        /// </summary>
-        /// <param name="start">起始星期，1234560分别代表星期一至星期天</param>
-        /// <returns>周数</returns>
-        public int GetWeekCount(int start)
-        {
-            return (IndexOf(FirstJulianDay.Week.Index - start, 7) + DayCount + 6) / 7;
-        }
-
-        /// <summary>
         /// 本月的农历周列表
         /// </summary>
         /// <param name="start">星期几作为一周的开始，1234560分别代表星期一至星期天</param>
@@ -248,7 +222,7 @@ namespace tyme.lunar
             var l = new List<LunarWeek>(size);
             for (var i = 0; i < size; i++)
             {
-                l.Add(LunarWeek.FromYm(Year, MonthWithLeap, i, start));
+                l.Add(LunarWeek.FromYm(Year, MonthValue, i, start));
             }
 
             return l;
@@ -261,10 +235,11 @@ namespace tyme.lunar
         {
             get
             {
-                var l = new List<LunarDay>(DayCount);
-                for (var i = 1; i <= DayCount; i++)
+                var size = DayCount;
+                var l = new List<LunarDay>(size);
+                for (var i = 1; i <= size; i++)
                 {
-                    l.Add(LunarDay.FromYmd(Year, MonthWithLeap, i));
+                    l.Add(LunarDay.FromYmd(Year, MonthValue, i));
                 }
 
                 return l;
@@ -274,7 +249,7 @@ namespace tyme.lunar
         /// <summary>
         /// 初一
         /// </summary>
-        public LunarDay FirstDay => LunarDay.FromYmd(Year, MonthWithLeap, 1);
+        public override AbstractDay FirstDay => LunarDay.FromYmd(Year, MonthValue, 1);
 
         /// <summary>
         /// 干支
@@ -284,19 +259,7 @@ namespace tyme.lunar
         /// <summary>
         /// 九星
         /// </summary>
-        public NineStar NineStar
-        {
-            get
-            {
-                var index = SixtyCycle.EarthBranch.Index;
-                if (index < 2)
-                {
-                    index += 3;
-                }
-
-                return NineStar.FromIndex(27 - LunarYear.SixtyCycle.EarthBranch.Index % 3 * 3 - index);
-            }
-        }
+        public NineStar NineStar => NineStar.FromYm(LunarYear, SixtyCycle);
 
         /// <summary>
         /// 太岁方位

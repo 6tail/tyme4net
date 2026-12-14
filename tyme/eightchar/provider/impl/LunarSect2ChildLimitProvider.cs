@@ -1,5 +1,6 @@
 ﻿using System;
 using tyme.solar;
+using tyme.unit;
 
 namespace tyme.eightchar.provider.impl
 {
@@ -8,8 +9,13 @@ namespace tyme.eightchar.provider.impl
     /// </summary>
     public class LunarSect2ChildLimitProvider : AbstractChildLimitProvider
     {
-        /// <inheritdoc />
-        public override ChildLimitInfo GetInfo(SolarTime birthTime, SolarTerm term)
+        /// <summary>
+        /// 计算相差的时分秒
+        /// </summary>
+        /// <param name="birthTime">出生时刻</param>
+        /// <param name="term">节令</param>
+        /// <returns>相差的时分秒</returns>
+        protected SecondUnit Compute(SolarTime birthTime, SolarTerm term)
         {
             // 出生时刻和节令时刻相差的分钟数
             var minutes = Math.Abs(term.JulianDay.GetSolarTime().Subtract(birthTime)) / 60;
@@ -21,7 +27,14 @@ namespace tyme.eightchar.provider.impl
             minutes %= 12;
             var hour = minutes * 2;
 
-            return Next(birthTime, year, month, day, hour, 0, 0);
+            return new SecondUnitValue(year, month, day, hour, 0, 0);
+        }
+
+        /// <inheritdoc />
+        public override ChildLimitInfo GetInfo(SolarTime birthTime, SolarTerm term)
+        {
+            var t = Compute(birthTime, term);
+            return Next(birthTime, t.Year, t.Month, t.Day, t.Hour, 0, 0);
         }
     }
 }

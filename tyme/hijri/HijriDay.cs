@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using tyme.culture;
 using tyme.jd;
 using tyme.solar;
 using tyme.unit;
@@ -8,7 +9,7 @@ namespace tyme.hijri
     /// <summary>
     /// 回历日（公元622年7月16日为伊斯兰历元年元旦）
     /// </summary>
-    public class HijriDay : DayUnit
+    public class HijriDay : AbstractDay
     {
         /// <summary>
         /// 名称
@@ -36,12 +37,9 @@ namespace tyme.hijri
         /// <param name="year">回历年</param>
         /// <param name="month">回历月</param>
         /// <param name="day">回历日</param>
-        public HijriDay(int year, int month, int day)
+        public HijriDay(int year, int month, int day) : base(year, month, day)
         {
             Validate(year, month, day);
-            Year = year;
-            Month = month;
-            Day = day;
         }
 
         /// <summary>
@@ -70,6 +68,11 @@ namespace tyme.hijri
         {
             return Names[Day - 1];
         }
+
+        /// <summary>
+        /// 星期
+        /// </summary>
+        public override Week Week => GetJulianDay().Week;
 
         /// <summary>
         /// 完整描述

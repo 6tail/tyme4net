@@ -53,5 +53,23 @@ namespace tyme.festival
         {
             return $"{Day} {GetName()}";
         }
+
+        /// <summary>
+        /// 构建事件
+        /// </summary>
+        /// <param name="names">名称列表</param>
+        /// <param name="data">数据</param>
+        /// <param name="index">索引</param>
+        /// <returns>事件</returns>
+        protected static Event BuildEvent(string[] names, string data, int index)
+        {
+            if (index < 0 || index >= names.Length)
+            {
+                return null;
+            }
+
+            var start = index * 8;
+            return new Event(names[index], "@" + data.Substring(start, 8));
+        }
     }
 }

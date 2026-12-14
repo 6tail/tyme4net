@@ -32,10 +32,7 @@ namespace tyme.solar
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int year, int index)
         {
-            if (index < 0 || index > 1)
-            {
-                throw new ArgumentException("illegal solar half year index: " + index);
-            }
+            ValidateRange(index, 0, 1, "solar half year index");
 
             SolarYear.Validate(year);
         }
@@ -46,10 +43,9 @@ namespace tyme.solar
         /// <param name="year">年</param>
         /// <param name="index">索引值，0-1</param>
         /// <exception cref="ArgumentException"></exception>
-        public SolarHalfYear(int year, int index)
+        public SolarHalfYear(int year, int index) : base(year)
         {
             Validate(year, index);
-            Year = year;
             Index = index;
         }
 

@@ -24,7 +24,7 @@ namespace tyme.festival
         /// <summary>
         /// 农历日
         /// </summary>
-        public LunarDay Day => base.Day as LunarDay;
+        public new LunarDay Day => base.Day as LunarDay;
 
         /// <summary>
         /// 节气
@@ -57,16 +57,15 @@ namespace tyme.festival
         /// <exception cref="ArgumentException"></exception>
         public static LunarFestival FromIndex(int year, int index)
         {
-            if (index < 0 || index >= Names.Length)
+            var e = BuildEvent(Names, Data, index);
+            if (null == e)
             {
                 return null;
             }
-            var start = index * 8;
-            var e = new Event(Names[index], "@" + Data.Substring(start, 8));
             switch (e.Type) {
                 case EventType.LunarDay:
                     var m = e.GetMonth(year);
-                    var d = LunarDay.FromYmd(m[0], m[1], e.GetValue(3));
+                    var d = LunarDay.FromYmd(m.Year, m.Month, e.GetValue(3));
                     var offset = e.GetValue(5);
                     return new LunarFestival(index, e, 0 == offset ? d : d.Next(offset));
                 case EventType.TermDay:
@@ -91,8 +90,10 @@ namespace tyme.festival
         {
             var d = LunarDay.FromYmd(year, month, day);
             for (int i = 0, j = Names.Length; i < j; i++) {
-                var start = i * 8;
-                var e = new Event(Names[i], '@' + Data.Substring(start, 8));
+                var e = BuildEvent(Names, Data, i);
+                if (null == e) {
+                    continue;
+                }
                 switch (e.Type) {
                     case EventType.LunarDay:
                         var offset = e.GetValue(5);
@@ -103,7 +104,7 @@ namespace tyme.festival
                         } else {
                             var m = e.GetMonth(d.Year);
                             var next = d.Next(-offset);
-                            if (next.Year == m[0] && next.Month == m[1] && next.Day == e.GetValue(3)) {
+                            if (next.Year == m.Year && next.Month == m.Month && next.Day == e.GetValue(3)) {
                                 return new LunarFestival(i, e, d);
                             }
                         }

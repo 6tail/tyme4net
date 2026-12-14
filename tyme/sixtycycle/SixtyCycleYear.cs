@@ -1,33 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
-using tyme.culture;
-using tyme.culture.star.nine;
+using tyme.unit;
 
 namespace tyme.sixtycycle
 {
     /// <summary>
     /// 干支年
     /// </summary>
-    public class SixtyCycleYear : AbstractTyme
+    public class SixtyCycleYear : AbstractTraditionalYear
     {
-        /// <summary>
-        /// 年
-        /// </summary>
-        public int Year { get; }
 
         /// <summary>
         /// 初始化
         /// </summary>
         /// <param name="year">年</param>
         /// <exception cref="ArgumentException"></exception>
-        public SixtyCycleYear(int year)
+        public SixtyCycleYear(int year) : base(year)
         {
-            if (year < -1 || year > 9999)
-            {
-                throw new ArgumentException("illegal sixty cycle year: " + year);
-            }
-
-            Year = year;
+            ValidateRange(year, -1, 9999, "sixty cycle year");
         }
 
         /// <summary>
@@ -58,26 +48,6 @@ namespace tyme.sixtycycle
         {
             return FromYear(Year + n);
         }
-
-        /// <summary>
-        /// 干支
-        /// </summary>
-        public SixtyCycle SixtyCycle => SixtyCycle.FromIndex(Year - 4);
-
-        /// <summary>
-        /// 运
-        /// </summary>
-        public Twenty Twenty => Twenty.FromIndex((int)Math.Floor((Year - 1864) / 20D));
-
-        /// <summary>
-        /// 九星
-        /// </summary>
-        public NineStar NineStar => NineStar.FromIndex(63 + Twenty.Sixty.Index * 3 - SixtyCycle.Index);
-
-        /// <summary>
-        /// 太岁方位
-        /// </summary>
-        public Direction JupiterDirection => Direction.FromIndex(new[] { 0, 7, 7, 2, 3, 3, 8, 1, 1, 6, 0, 0 }[SixtyCycle.EarthBranch.Index]);
 
         /// <summary>
         /// 首月（五虎遁：甲己之年丙作首，乙庚之岁戊为头，丙辛必定寻庚起，丁壬壬位顺行流，若问戊癸何方发，甲寅之上好追求。）

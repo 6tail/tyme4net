@@ -22,7 +22,7 @@ namespace tyme.festival
         /// <summary>
         /// 公历日
         /// </summary>
-        public SolarDay Day => base.Day as SolarDay;
+        public new SolarDay Day => base.Day as SolarDay;
 
         /// <summary>
         /// 起始年
@@ -47,11 +47,11 @@ namespace tyme.festival
         /// <returns>公历现代节日</returns>
         public static SolarFestival FromIndex(int year, int index)
         {
-            if (index < 0 || index >= Names.Length) {
+            var e = BuildEvent(Names, Data, index);
+            if (null == e)
+            {
                 return null;
             }
-            var start = index * 8;
-            var e = new Event(Names[index], "@" + Data.Substring(start, 8));
             return year < e.StartYear ? null : new SolarFestival(index, e, SolarDay.FromYmd(year, e.GetValue(2), e.GetValue(3)));
         }
 
@@ -66,8 +66,10 @@ namespace tyme.festival
         {
             var d = SolarDay.FromYmd(year, month, day);
             for (int i = 0, j = Names.Length; i < j; i++) {
-                var start = i * 8;
-                var e = new Event(Names[i], "@" + Data.Substring(start, 8));
+                var e = BuildEvent(Names, Data, i);
+                if (null == e) {
+                    continue;
+                }
                 if (d.Year >= e.StartYear && d.Month == e.GetValue(2) && d.Day == e.GetValue(3)) {
                     return new SolarFestival(i, e, d);
                 }

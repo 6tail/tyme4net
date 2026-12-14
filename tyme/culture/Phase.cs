@@ -39,7 +39,7 @@ namespace tyme.culture
         {
             var m = lunar.LunarMonth.FromYm(lunarYear, lunarMonth).Next(index / Size);
             LunarYear = m.Year;
-            LunarMonth = m.MonthWithLeap;
+            LunarMonth = m.MonthValue;
         }
 
         /// <summary>
@@ -97,7 +97,7 @@ namespace tyme.culture
                 m = m.Next(i);
             }
 
-            return FromIndex(m.Year, m.MonthWithLeap, NextIndex(n));
+            return FromIndex(m.Year, m.MonthValue, NextIndex(n));
         }
 
         /// <summary>

@@ -10,17 +10,33 @@ namespace tyme.unit
         /// <summary>
         /// 时
         /// </summary>
-        public int Hour {get; protected set;}
+        public int Hour {get;}
         
         /// <summary>
         /// 分
         /// </summary>
-        public int Minute {get; protected set;}
+        public int Minute {get;}
         
         /// <summary>
         /// 秒
         /// </summary>
-        public int Second {get; protected set;}
+        public int Second {get;}
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        /// <param name="year">年</param>
+        /// <param name="month">月</param>
+        /// <param name="day">日</param>
+        /// <param name="hour">时</param>
+        /// <param name="minute">分</param>
+        /// <param name="second">秒</param>
+        public SecondUnit(int year, int month, int day, int hour, int minute, int second) : base(year, month, day)
+        {
+            Hour = hour;
+            Minute = minute;
+            Second = second;
+        }
 
         /// <summary>
         /// 验证
@@ -31,20 +47,21 @@ namespace tyme.unit
         /// <exception cref="ArgumentException">参数异常</exception>
         public static void Validate(int hour, int minute, int second)
         {
-            if (hour < 0 || hour > 23)
-            {
-                throw new ArgumentException("illegal hour: " + hour);
-            }
+            ValidateRange(hour, 0, 23, "hour");
+            ValidateRange(minute, 0, 59, "minute");
+            ValidateRange(second, 0, 59, "second");
+        }
+    }
 
-            if (minute < 0 || minute > 59)
-            {
-                throw new ArgumentException("illegal minute: " + minute);
-            }
+    internal sealed class SecondUnitValue : SecondUnit
+    {
+        public SecondUnitValue(int year, int month, int day, int hour, int minute, int second) : base(year, month, day, hour, minute, second)
+        {
+        }
 
-            if (second < 0 || second > 59)
-            {
-                throw new ArgumentException("illegal second: " + second);
-            }
+        public override string GetName()
+        {
+            return "";
         }
     }
 }
