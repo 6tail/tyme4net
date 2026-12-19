@@ -172,9 +172,20 @@ namespace tyme.solar
             get
             {
                 var term = SolarDay.Term;
-                if (IsBefore(term.JulianDay.GetSolarTime()))
+                var precise = term.JulianDay;
+                if (IsBefore(precise.GetSolarTime()))
                 {
-                    term = term.Next(-1);
+                    return term.Next(-1);
+                }
+
+                var current = GetJulianDay().Day;
+                if (current >= precise.Day + 14)
+                {
+                    var next = term.Next(1);
+                    if (current >= next.JulianDay.Day)
+                    {
+                        return next;
+                    }
                 }
 
                 return term;

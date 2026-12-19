@@ -22,4 +22,12 @@ public class SolarTimeTest
         Assert.Equal("13:05:20", time.GetName());
         Assert.Equal("14:06:01", time.Next(3641).GetName());
     }
+
+    [Fact]
+    public void Test2()
+    {
+        var time = SolarTime.FromYmdHms(1883, 10, 8, 23, 30, 0);
+        Assert.Equal("寒露", time.Term.GetName());
+        Assert.Equal("壬戌", time.GetLunarHour().EightChar.Month.GetName());
+    }
 }

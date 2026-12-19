@@ -12,10 +12,10 @@
         <Description>Tyme是一个非常强大的日历工具库，可以看作 Lunar 的升级版，拥有更优的设计和扩展性，支持公历、农历、藏历、星座、干支、生肖、节气、法定假日等。</Description>
         <Copyright>Copyright (c) 2024 6tail</Copyright>
         <RepositoryUrl>https://github.com/6tail/tyme4net.git</RepositoryUrl>
-        <PackageVersion>1.5.3</PackageVersion>
-        <AssemblyVersion>1.5.3</AssemblyVersion>
-        <FileVersion>1.5.3</FileVersion>
-        <PackageReleaseNotes>新增MonthValue用于替代弃用的MonthWithLeap，当月为闰月时返回负数；更多抽象和重构，减少重复代码；藏历日RabByungDay复用农历日LunarDay的名称；提升批量公农历转换的效率。</PackageReleaseNotes>
+        <PackageVersion>1.5.4</PackageVersion>
+        <AssemblyVersion>1.5.4</AssemblyVersion>
+        <FileVersion>1.5.4</FileVersion>
+        <PackageReleaseNotes>修复公历时刻获取节气时，若交节精确时刻落在历日前一天晚上，交节后至午夜仍返回上一个节气的问题。</PackageReleaseNotes>
         <PackageProjectUrl>https://6tail.cn/tyme.html</PackageProjectUrl>
         <RepositoryType>git</RepositoryType>
         <Title>Tyme</Title>
